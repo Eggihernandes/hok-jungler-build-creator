@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOK | Jungler Build Creator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#eee;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:24px 7%;border-bottom:1px solid #302718;
+ display:flex;justify-content:space-between;align-items:center;
+}
+.logo{color:#d9b66d;font-size:21px;font-weight:bold;letter-spacing:2px}
+.tag{color:#aaa;font-size:11px;letter-spacing:2px}
+main{max-width:1150px;margin:auto;padding:35px 22px}
+h1{font-size:34px;margin-bottom:8px}
+.gold{color:#d9b66d}
+.sub{color:#999;line-height:1.6}
+.panel{
+ background:#141414;border:1px solid #332b1d;
+ border-radius:12px;padding:23px;margin-top:22px;
+}
+select,button{
+ background:#211e18;color:#eee;border:1px solid #66502c;
+ padding:13px;border-radius:7px;font-size:14px;
+}
+select{width:100%;margin-top:10px}
+button{cursor:pointer}
+button:hover{background:#493719}
+.slots{
+ display:grid;grid-template-columns:repeat(6,1fr);
+ gap:12px;margin-top:18px;
+}
+.slot{
+ min-height:110px;border:1px dashed #6c5834;
+ border-radius:9px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:8px;
+ text-align:center;background:#1b1915;
+}
+.slot strong{color:#d9b66d;font-size:12px}
+.slot span{font-size:11px;color:#aaa;margin-top:8px}
+.item-list{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+ margin-top:15px;
+}
+.item{
+ text-align:left;padding:14px;background:#1b1915;
+ border:1px solid #393020;border-radius:8px;
+}
+.item b{display:block;color:#e5c57d;margin-bottom:6px}
+.item small{color:#aaa}
+.result{line-height:1.8;color:#ccc}
+footer{text-align:center;color:#777;padding:30px;font-size:12px}
+@media(max-width:650px){
+ .slots{grid-template-columns:repeat(3,1fr)}
+ .item-list{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:27px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">JUNGLE<span class="gold">FORGE</span></div>
+ <div class="tag">HONOR OF KINGS · BUILD LAB</div>
+</header>
+
+<main>
+ <div class="tag gold">PERSONAL BUILD WORKSHOP</div>
+ <h1>Craft Your <span class="gold">Own Build.</span></h1>
+ <p class="sub">Racik item jungler sendiri. Evaluasi damage, defense,
+ dan kecocokan build sebelum membawanya ke pertandingan.</p>
+
+ <section class="panel">
+  <div class="gold">01 / PILIH HERO</div>
+  <h2>Hero Selection</h2>
+  <select id="hero">
+   <option value="">-- Pilih Hero Jungler --</option>
+   <option>Lam</option>
+   <option>Jing</option>
+   <option>Han Xin</option>
+   <option>Nakoruru</option>
+   <option>Prince of Lanling</option>
+   <option>Butterfly</option>
+  </select>
+ </section>
+
+ <section class="panel">
+  <div class="gold">02 / RACIK ITEM</div>
+  <h2>Your Equipment</h2>
+  <p class="sub">Pilih item satu per satu untuk mengisi enam slot build.</p>
+  <div class="slots" id="slots"></div>
+  <h3 class="gold">Equipment Collection</h3>
+  <div class="item-list" id="items"></div>
+ </section>
+
+ <section class="panel">
+  <div class="gold">03 / BUILD ANALYSIS</div>
+  <h2>Build Intelligence</h2>
+  <p class="sub">Analisis awal komposisi item. Penilaian spesifik hero
+  akan ditambahkan setelah database hero dan item lengkap.</p>
+  <button onclick="analyze()">ANALYZE MY BUILD</button>
+  <div id="result" class="result"></div>
+ </section>
+</main>
+
+<footer>JUNGLEFORGE · YOUR BUILD, YOUR STRATEGY</footer>
+
+<script>
+const equipment=[
+ {name:"Physical Attack Item",type:"damage"},
+ {name:"Critical Damage Item",type:"damage"},
+ {name:"Penetration Item",type:"damage"},
+ {name:"Attack Speed Item",type:"damage"},
+ {name:"Physical Defense Item",type:"physical"},
+ {name:"Magic Defense Item",type:"magic"},
+ {name:"HP Defense Item",type:"hp"},
+ {name:"Sustain Item",type:"sustain"},
+ {name:"Jungle Equipment",type:"jungle"}
+];
+
+let build=Array(6).fill(null);
+
+function render(){
+ document.getElementById("slots").innerHTML=
+ build.map((item,i)=>`
+ <div class="slot">
+ <strong>SLOT ${i+1}</strong>
+ <span>${item?item.name:"Belum dipilih"}</span>
+ <button onclick="removeItem(${i})">Hapus</button>
+ </div>`).join("");
+
+ document.getElementById("items").innerHTML=
+ equipment.map((item,i)=>`
+ <button class="item" onclick="addItem(${i})">
+ <b>${item.name}</b>
+ <small>${item.type.toUpperCase()}</small>
+ </button>`).join("");
+}
+
+function addItem(i){
+ const slot=build.findIndex(x=>x===null);
+ if(slot===-1){alert("Enam slot sudah penuh. Hapus item terlebih dahulu.");return}
+ build[slot]=equipment[i];
+ render();
+}
+
+function removeItem(i){
+ build[i]=null;
+ render();
+}
+
+function analyze(){
+ const hero=document.getElementById("hero").value;
+ const result=document.getElementById("result");
+ if(!hero){result.innerHTML="<p class='gold'>Pilih hero terlebih dahulu.</p>";return}
+ const chosen=build.filter(Boolean);
+ if(chosen.length===0){result.innerHTML="<p>Pilih item terlebih dahulu.</p>";return}
+
+ const count=type=>chosen.filter(x=>x.type===type).length;
+ const defense=count("physical")+count("magic")+count("hp");
+ const damage=count("damage");
+
+ let style="Hybrid";
+ if(defense>=3)style="Semi-Tank / Defensive";
+ else if(damage>=4)style="Damage Focus";
+
+ result.innerHTML=`
+ <h3 class="gold">${hero} · ${style}</h3>
+ <p>Jumlah item terpilih: ${chosen.length}/6</p>
+ <p>Item damage: ${damage}</p>
+ <p>Item defense: ${defense}</p>
+ <p>Item sustain: ${count("sustain")}</p>
+ <p><b>Catatan:</b> Ini baru klasifikasi komposisi item,
+ belum merupakan penilaian kecocokan hero yang sesungguhnya.
+ Database efek item dan sinergi skill akan dikembangkan
+ pada tahap berikutnya.</p>`;
+}
+
+render();
+</script>
+</body>
+</html>
